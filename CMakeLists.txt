@@ -20,6 +20,7 @@ project(
 )
 
 set(FOOYIN_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+set(FOOYIN_DISPLAY_NAME "Side Effects")
 set(FOOYIN_VERSION_MINOR ${PROJECT_VERSION_MINOR})
 set(FOOYIN_VERSION_PATCH ${PROJECT_VERSION_PATCH})
 
@@ -204,7 +205,7 @@ set(DATAROOTDIR "${CMAKE_INSTALL_DATAROOTDIR}")
 fooyin_convert_to_relative_path(DATAROOTDIR)
 
 if(APPLE)
-    set(FOOYIN_BUNDLE_NAME "${PROJECT_NAME}.app")
+    set(FOOYIN_BUNDLE_NAME "${FOOYIN_DISPLAY_NAME}.app")
     set(BIN_INSTALL_DIR "${FOOYIN_BUNDLE_NAME}/Contents/MacOS")
     set(LIB_INSTALL_DIR "${FOOYIN_BUNDLE_NAME}/Contents/Frameworks")
     set(TRANSLATION_INSTALL_DIR "${FOOYIN_BUNDLE_NAME}/Contents/Resources/translations")
@@ -412,6 +413,7 @@ qt_add_resources(SOURCES data/icons.qrc)
 
 qt_add_executable(fooyin WIN32 MACOSX_BUNDLE ${SOURCES} ${TRANSLATIONS})
 if(APPLE)
+    set_target_properties(fooyin PROPERTIES OUTPUT_NAME "${FOOYIN_DISPLAY_NAME}")
     set_target_properties(fooyin PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${FOOYIN_OUTPUT_PREFIX}")
     target_include_directories(fooyin BEFORE PRIVATE "${FOOYIN_ICU_INCLUDE_DIR}")
 endif()
@@ -457,6 +459,11 @@ if(APPLE)
     endif()
     if(NOT MACDEPLOYQT_EXECUTABLE)
         message(FATAL_ERROR "macdeployqt not found")
+    endif()
+    if(TARGET sdl)
+        # Homebrew sdl2-compat loads SDL3 with dlopen, so macdeployqt cannot
+        # discover this optional runtime through Mach-O load commands.
+        find_library(FOOYIN_SDL3_LIBRARY NAMES SDL3)
     endif()
     configure_file(
         "${CMAKE_CURRENT_SOURCE_DIR}/cmake/FooyinMacBundleFixup.cmake.in"

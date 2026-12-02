@@ -194,7 +194,7 @@ void MainWindow::setTitle(const QString& title)
 
 void MainWindow::resetTitle()
 {
-    setTitle(u"fooyin"_s);
+    setTitle(QGuiApplication::applicationDisplayName());
 }
 
 void MainWindow::showHiddenMenu(QAction* activeAction, QWidget* anchor)

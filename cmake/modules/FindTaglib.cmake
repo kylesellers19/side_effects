@@ -65,10 +65,14 @@ find_package_handle_standard_args(
 )
 
 if(TAGLIB_FOUND AND NOT TARGET Taglib::Taglib)
+    # Consumers use both <tag.h> and <taglib/tag.h>. The parent directory
+    # is not necessarily a compiler search path (for example with Homebrew).
+    get_filename_component(TAGLIB_INCLUDE_ROOT "${TAGLIB_INCLUDE_DIRS}" DIRECTORY)
     add_library(Taglib::Taglib UNKNOWN IMPORTED)
     set_target_properties(
         Taglib::Taglib
-        PROPERTIES IMPORTED_LOCATION "${TAGLIB_LIBRARIES}" INTERFACE_INCLUDE_DIRECTORIES "${TAGLIB_INCLUDE_DIRS}"
+        PROPERTIES IMPORTED_LOCATION "${TAGLIB_LIBRARIES}"
+                   INTERFACE_INCLUDE_DIRECTORIES "${TAGLIB_INCLUDE_DIRS};${TAGLIB_INCLUDE_ROOT}"
     )
 endif()
 

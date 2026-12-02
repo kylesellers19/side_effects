@@ -2,6 +2,13 @@ include(GoogleTest)
 
 set(test_working_directory "${CMAKE_CURRENT_BINARY_DIR}")
 
+if(APPLE)
+    # Installing a macOS bundle copies its contents, including any test
+    # executables and fixtures placed there. Keep test output outside the app.
+    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/run")
+    set(CMAKE_LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/run")
+endif()
+
 if(WIN32)
     set(CMAKE_GTEST_DISCOVER_TESTS_DISCOVERY_MODE PRE_TEST)
 

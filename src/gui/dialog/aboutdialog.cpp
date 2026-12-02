@@ -70,7 +70,8 @@ QString description()
     return u"<h3>%1</h3>"
            "Version: %2<br/>"
            "%3<br/>"
-           "<br/>"_s.arg("fooyin"_L1, QCoreApplication::applicationVersion(), qtVersion());
+           "Based on fooyin (GPL-3.0-or-later)<br/>"
+           "<br/>"_s.arg("Side Effects"_L1, QCoreApplication::applicationVersion(), qtVersion());
 }
 } // namespace
 
@@ -79,7 +80,7 @@ AboutDialog::AboutDialog(QWidget* parent)
     : QDialog{parent}
     , m_icon{new QLabel(this)}
 {
-    setWindowTitle(tr("About fooyin"));
+    setWindowTitle(tr("About Side Effects"));
     auto* layout = new QGridLayout(this);
     layout->setSizeConstraint(QLayout::SetFixedSize);
 

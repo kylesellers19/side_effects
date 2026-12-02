@@ -1683,6 +1683,12 @@ void PlaylistWidget::setColumnVisible(int columnId, bool visible)
 
 void PlaylistWidget::ensureDefaultColumns(PlaylistWidgetLayoutState& state) const
 {
+    // Upgrade the original stock table without replacing custom column sets.
+    constexpr std::array legacyColumns{8, 3, 0, 1, 7};
+    if(std::ranges::equal(state.columns, legacyColumns, {}, &PlaylistColumn::id)) {
+        state.columns.clear();
+        state.headerState.clear();
+    }
     if(!state.columns.empty()) {
         return;
     }

@@ -13,6 +13,14 @@ function(fooyin_prepare_macos_icu)
     file(REAL_PATH "${ICU_I18N_LIBRARY_RELEASE}" _fooyin_icu_i18n_realpath)
     file(REAL_PATH "${_fooyin_icu_data_library}" _fooyin_icu_data_realpath)
 
+    # Homebrew's unversioned linker symlinks resolve to libraries whose load
+    # commands reference ABI-versioned siblings (e.g. libicudata.78.dylib).
+    # Preserve those names when copying ICU into the application bundle.
+    string(REGEX MATCH "^[0-9]+" _fooyin_icu_major "${ICU_VERSION}")
+    set(_fooyin_icu_uc_name "libicuuc.${_fooyin_icu_major}.dylib")
+    set(_fooyin_icu_i18n_name "libicui18n.${_fooyin_icu_major}.dylib")
+    set(_fooyin_icu_data_name "libicudata.${_fooyin_icu_major}.dylib")
+
     set(FOOYIN_ICU_INCLUDE_DIR "${ICU_INCLUDE_DIR}" PARENT_SCOPE)
     set(FOOYIN_ICU_UC_LIBRARY_NAME "${_fooyin_icu_uc_name}" PARENT_SCOPE)
     set(FOOYIN_ICU_I18N_LIBRARY_NAME "${_fooyin_icu_i18n_name}" PARENT_SCOPE)

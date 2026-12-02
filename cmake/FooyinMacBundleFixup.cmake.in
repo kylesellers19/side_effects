@@ -15,6 +15,23 @@ file(MAKE_DIRECTORY "${FRAMEWORKS_DIR}")
 
 set(macdeployqt_args "${APP_BUNDLE_DIR}" -appstore-compliant -always-overwrite -no-codesign)
 
+if(EXISTS "@FOOYIN_SDL3_LIBRARY@")
+    set(sdl3_runtime "${FRAMEWORKS_DIR}/libSDL3.dylib")
+    configure_file("@FOOYIN_SDL3_LIBRARY@" "${sdl3_runtime}" COPYONLY)
+    file(
+        CHMOD "${sdl3_runtime}"
+        PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+    )
+    execute_process(
+        COMMAND /usr/bin/install_name_tool -id "@loader_path/libSDL3.dylib" "${sdl3_runtime}"
+        RESULT_VARIABLE sdl3_fixup_result
+    )
+    if(NOT sdl3_fixup_result EQUAL 0)
+        message(FATAL_ERROR "Failed to set bundled SDL3 install name")
+    endif()
+    list(APPEND macdeployqt_args "-executable=${sdl3_runtime}")
+endif()
+
 file(GLOB fooyin_plugin_binaries LIST_DIRECTORIES FALSE "${PLUGINS_DIR}/*")
 foreach(plugin_binary IN LISTS fooyin_plugin_binaries)
     if(IS_SYMLINK "${plugin_binary}" OR IS_DIRECTORY "${plugin_binary}")

@@ -331,9 +331,18 @@ void PlaylistDelegate::paint(QPainter* painter, const QStyleOptionViewItem& opti
 
     const auto type = index.data(PlaylistItem::Type).toInt();
     switch(type) {
-        case PlaylistItem::Track:
+        case PlaylistItem::Track: {
             paintTrack(painter, opt, index, m_artworkCornerRadius, m_reflectionOptions);
+            QColor gridColour = opt.palette.color((opt.state & QStyle::State_Selected)
+                                                      ? QPalette::HighlightedText : QPalette::Text);
+            gridColour.setAlpha(24);
+            QPen gridPen{gridColour};
+            gridPen.setCosmetic(true);
+            painter->setPen(gridPen);
+            painter->drawLine(opt.rect.bottomLeft(), opt.rect.bottomRight());
+            painter->drawLine(opt.rect.topRight(), opt.rect.bottomRight());
             break;
+        }
         case PlaylistItem::Header: {
             paintHeader(painter, opt, index, m_artworkCornerRadius);
             break;

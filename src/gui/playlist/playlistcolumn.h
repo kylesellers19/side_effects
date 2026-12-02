@@ -35,11 +35,13 @@ struct DefaultPlaylistColumn
 };
 
 inline constexpr std::array DefaultPlaylistColumns{
-    DefaultPlaylistColumn{.id = 8, .alignment = Qt::AlignCenter, .width = 0.06},
-    DefaultPlaylistColumn{.id = 3, .alignment = Qt::AlignLeft, .width = 0.38},
-    DefaultPlaylistColumn{.id = 0, .alignment = Qt::AlignRight, .width = 0.08},
-    DefaultPlaylistColumn{.id = 1, .alignment = Qt::AlignLeft, .width = 0.38},
+    DefaultPlaylistColumn{.id = 8, .alignment = Qt::AlignCenter, .width = 0.04},
+    DefaultPlaylistColumn{.id = 0, .alignment = Qt::AlignRight, .width = 0.06},
+    DefaultPlaylistColumn{.id = 1, .alignment = Qt::AlignLeft, .width = 0.30},
+    DefaultPlaylistColumn{.id = 2, .alignment = Qt::AlignLeft, .width = 0.20},
+    DefaultPlaylistColumn{.id = 5, .alignment = Qt::AlignLeft, .width = 0.20},
     DefaultPlaylistColumn{.id = 7, .alignment = Qt::AlignRight, .width = 0.10},
+    DefaultPlaylistColumn{.id = 6, .alignment = Qt::AlignRight, .width = 0.10},
 };
 
 struct PlaylistColumn

@@ -207,9 +207,10 @@ int main(int argc, char** argv)
     Q_INIT_RESOURCE(data);
     Q_INIT_RESOURCE(icons);
 
-    QCoreApplication::setApplicationName(u"fooyin"_s);
+    QCoreApplication::setApplicationName(u"Side Effects"_s);
+    QGuiApplication::setApplicationDisplayName(u"Side Effects"_s);
     QCoreApplication::setApplicationVersion(QStringLiteral(VERSION));
-    QGuiApplication::setDesktopFileName(u"org.fooyin.fooyin"_s);
+    QGuiApplication::setDesktopFileName(u"local.sideeffects.player"_s);
     QGuiApplication::setQuitOnLastWindowClosed(false);
 
 #ifdef Q_OS_WIN
@@ -225,7 +226,7 @@ int main(int argc, char** argv)
 
         if(commandLine.empty()) {
             QLoggingCategory log{"Main"};
-            qCInfo(log) << "fooyin already running";
+            qCInfo(log) << "Side Effects already running";
             instance.sendMessage({});
         }
         else {
@@ -301,5 +302,10 @@ int main(int argc, char** argv)
         coreApp.shutdown();
     });
 
-    return QCoreApplication::exec();
+    const int exitCode = QCoreApplication::exec();
+    // Qt can log while unloading plugins during static destruction, after
+    // MessageHandler's singleton has been destroyed. Stop queueing GUI log
+    // messages before application teardown begins.
+    qInstallMessageHandler(nullptr);
+    return exitCode;
 }
