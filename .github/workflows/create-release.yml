@@ -5,6 +5,7 @@ on:
 
 jobs:
   release:
+    if: github.repository == 'fooyin/fooyin'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

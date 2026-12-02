@@ -1,3 +1,26 @@
+# Side Effects implementation status
+
+## Implemented in the library/Inbox worksession
+
+- Preserve the original Side Effects macOS changes as a separate baseline commit.
+- Add a named default library workspace with independent Songs, Recently Added and Favorites, visible search, three independently resettable multi-select facets, playlist navigation, configurable columns, a persistent transport and queue drawer.
+- Reuse the existing music database, playback engine, editable playlist table, ratings, favorites, tag editor and queue APIs.
+- Add a durable intake journal for audio/folders, opt-in Downloads monitoring, local video extraction and single-video URL preview/download.
+- Preserve source files; expose copy/reference modes; verify copies by SHA-256; reuse exact source duplicates; retain imported tracks in a normal persistent playlist.
+- Support review, cancellation, retry, interrupted-job recovery, source information and explicit AAC compatibility conversion.
+- Exercise the intake pipeline on synthetic fixtures and an isolated HTTP server; preserve upstream regression tests.
+- Package and audit the native app, review the UI with an isolated profile, document limitations, and commit/push to the user's repository.
+
+## Deliberate follow-ups
+
+Album grids and artist pages; richer smart-playlist creation; advanced spreadsheet-style tag editing with verified backup/undo; iTunes XML migration; audio fingerprinting for alternate encodings; signed/notarized public distribution; and a broader macOS/platform compatibility matrix.
+
+The current implementation offers a table browser, not a streaming catalog. URL site support comes from the installed downloader. Background watching runs only while the app is open. The managed media folder and job journal remain outside the source repository in normal operation.
+
+## Historical planning notes
+
+The following original plan records earlier scope and gates. The user's subsequent instruction to implement the library/intake worksession superseded those old stop/approval gates; it did not authorize migration or edits to personal media.
+
 # Classic Library development plan
 
 ## Scope and baseline

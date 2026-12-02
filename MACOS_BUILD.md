@@ -1,6 +1,34 @@
 # Side Effects — native arm64 macOS development build
 
-## Status (2026-11-05)
+## Library and Music Inbox increment (2026-12-02)
+
+Development now takes place on `codex/library-inbox`, based on the preserved Side Effects baseline commit `f1b98e58c`. The new default **Side Effects Library** workspace and durable Music Inbox are implemented. Existing custom layouts remain selectable and are not replaced. This supersedes the earlier statement that library/search work was pending.
+
+Fresh local validation: **759 passed, 1 skipped, 0 failed** out of **760** discovered tests. The existing Vorbis encoder test is skipped because that runtime encoder/profile is unavailable. All 17 new Side Effects tests passed, including real FFmpeg extraction and a real yt-dlp preview/download served from a temporary local HTTP server. The test server serves only a generated synthetic video. No personal media was used.
+
+Installed intake tools: yt-dlp 2026.11.23, ffmpeg and ffprobe 9.0.2. Tool availability is reported in Inbox settings; site compatibility is not guaranteed by these local tests.
+
+The complete suite finished in 21.90 seconds. After the final journal-display adjustment, all 17 Side Effects tests passed again in 8.06 seconds. A separate 50,000-track query/facet benchmark completed in 1,341 ms; this measures the asynchronous filter, not full-table rendering or scrolling.
+
+Native validation used an isolated portable profile and generated WAV/MP4 fixtures: folder import completed, both tracks survived quit/reopen, saved search returned, typing a space in search did not start playback, and playing/rating/play-count columns fit the default table. The Inbox restored both jobs as Complete/100%. Quit exited cleanly. Directory discovery now has cancellation and shutdown guards, with regression coverage. Import/Columns popup menus could not be observed through the native automation bridge; file/folder entry points in the Inbox and File menu were exercised.
+
+The clean app passed the dependency audit for **101 Mach-O files**, with no external/unresolved dependencies or unexpected executable-directory entries, followed by deep/strict ad-hoc signature verification. The app bundle is `build-macos-arm64/side-effects-release/Side Effects.app`; disposable test profiles remain under the ignored build directory. Source originals are hash-checked in the import tests. The clean app was opened in the normal profile and switched to Side Effects Library, with no test media added to that profile. This is a local development package, not notarized distribution.
+
+For future builds, prefer the explicit signing helper after installation and audit:
+
+```sh
+cmake --build build-macos-arm64 -j 10
+QT_QPA_PLATFORM=offscreen ctest --test-dir build-macos-arm64 --output-on-failure --no-tests=error -j 4
+cmake --install build-macos-arm64 --prefix "$PWD/build-macos-arm64/side-effects-release"
+python3 ci/macos-audit-bundle.py 'build-macos-arm64/side-effects-release/Side Effects.app'
+python3 ci/macos-sign-local.py 'build-macos-arm64/side-effects-release/Side Effects.app'
+```
+
+Wait for each command to finish before starting the next. The signing helper signs real Mach-O files once, then enclosing frameworks and the app, and verifies deep/strict. It avoids relying on `codesign --deep` signing order for aliased libraries. Ad-hoc signing is only for local development, not notarized distribution.
+
+The fork workflow is `.github/workflows/side-effects.yml`; its reproducible build/test entry point is `ci/side-effects-ci.sh`. Upstream-only release/translation/build jobs are guarded by repository identity.
+
+## Earlier baseline (2026-11-05; historical results)
 
 Native arm64 compilation/linking succeeds. Final CTest run: **742 passed, 1 skipped, 0 failed**, 743 discovered, 198.32 seconds. The skipped test is `FFmpegEncoderTest.EncodesVorbis` (runtime encoder/profile unavailable). Sensitive timing tests are disabled. All 29 repository test fixture SHA-256 hashes remain unchanged. No real music was accessed.
 

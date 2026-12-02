@@ -33,6 +33,7 @@ permissions:
 
 jobs:
   linux:
+    if: github.repository == 'fooyin/fooyin'
     name: Build Linux
     uses: ./.github/workflows/build-linux.yml
     with:
@@ -40,6 +41,7 @@ jobs:
     secrets: inherit
 
   freebsd:
+    if: github.repository == 'fooyin/fooyin'
     name: Build FreeBSD
     uses: ./.github/workflows/build-freebsd.yml
     with:
@@ -47,6 +49,7 @@ jobs:
     secrets: inherit
 
   windows:
+    if: github.repository == 'fooyin/fooyin'
     name: Build Windows
     uses: ./.github/workflows/build-windows.yml
     with:
@@ -55,6 +58,7 @@ jobs:
     secrets: inherit
 
   macos:
+    if: github.repository == 'fooyin/fooyin'
     name: Build macOS
     uses: ./.github/workflows/build-macos.yml
     with:
@@ -62,6 +66,7 @@ jobs:
     secrets: inherit
 
   flatpak:
+    if: github.repository == 'fooyin/fooyin'
     name: Build Flatpak
     uses: ./.github/workflows/build-flatpak.yml
     with:
@@ -69,6 +74,7 @@ jobs:
     secrets: inherit
 
   appimage:
+    if: github.repository == 'fooyin/fooyin'
     name: Build AppImage
     uses: ./.github/workflows/build-appimage.yml
     with:

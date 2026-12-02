@@ -72,3 +72,10 @@ tmp/
 /vcpkg_installed
 /out/
 .qtcreator/
+__pycache__/
+*.pyc
+
+# Side Effects local intake/profile data (normal storage lives outside this checkout)
+/intake/
+/media/
+/profiles/

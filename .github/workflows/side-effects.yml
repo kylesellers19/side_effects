@@ -1,0 +1,38 @@
+name: Side Effects macOS
+
+on:
+  push:
+    branches: [main, 'codex/**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: side-effects-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  macos:
+    if: github.repository == 'kylesellers19/side_effects'
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+      - name: Install build and intake tools
+        run: brew install bison flex cmake ninja qt taglib ffmpeg icu4c@78 libarchive sdl2 llvm yt-dlp
+      - name: Build and test
+        run: bash ci/side-effects-ci.sh
+      - name: Keep test diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: side-effects-test-log
+          path: build-ci/Testing/Temporary/LastTest.log
