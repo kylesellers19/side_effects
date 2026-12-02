@@ -1708,19 +1708,22 @@ void PlaylistWidget::applyDefaultHeaderConfiguration()
     m_model->resetColumnAlignments();
     m_header->resetSectionPositions();
 
+    // Allocate widths for the columns actually displayed. Iterating the stock
+    // columns left additional fields (such as Rating) outside the viewport.
     std::map<int, double> widths;
-    const auto capabilities      = m_session->capabilities();
-    const bool showPlayingColumn = !m_configurablePreview && (capabilities.editablePlaylist || capabilities.preview);
-    const double totalWidth      = showPlayingColumn ? 1.0 : 1.0 - DefaultPlaylistColumns.front().width;
-
+    double totalWidth{0.0};
     int columnIndex{0};
-    for(const auto& defaultColumn : DefaultPlaylistColumns) {
-        if(defaultColumn.id == PlayingColumnId && !showPlayingColumn) {
-            continue;
-        }
-        widths.emplace(columnIndex, defaultColumn.width / totalWidth);
-        m_model->changeColumnAlignment(columnIndex++, defaultColumn.alignment);
+    for(const auto& column : m_layoutState.columns) {
+        const auto stock   = std::ranges::find(DefaultPlaylistColumns, column.id, &DefaultPlaylistColumn::id);
+        const double width = stock != DefaultPlaylistColumns.end() ? stock->width : 0.12;
+        widths.emplace(columnIndex, width);
+        totalWidth += width;
+        m_model->changeColumnAlignment(columnIndex++,
+                                       stock != DefaultPlaylistColumns.end() ? stock->alignment : Qt::AlignLeft);
     }
+    if(totalWidth > 0.0)
+        for(auto& [index, width] : widths)
+            width /= totalWidth;
 
     m_header->setHeaderSectionWidths(widths);
 }
@@ -1846,9 +1849,9 @@ void PlaylistWidget::restoreLayoutHeader()
 
 bool PlaylistWidget::columnAvailable(const PlaylistColumn& column) const
 {
-    const auto capabilities = m_session->capabilities();
-    return column.id != PlayingColumnId
-        || (!m_configurablePreview && (capabilities.editablePlaylist || capabilities.preview));
+    // Detached sessions already match playback by track identity, so their library
+    // rows can show the same playing indicator as editable playlists.
+    return column.id != PlayingColumnId || !m_configurablePreview;
 }
 
 void PlaylistWidget::saveRememberedLayout(Playlist* playlist)

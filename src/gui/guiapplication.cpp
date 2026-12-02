@@ -18,6 +18,7 @@
  */
 
 #include "guiapplication.h"
+#include "sideeffects/sideeffectslibrary.h"
 
 #include "artwork/artworkdialog.h"
 #include "artwork/artworkfinder.h"
@@ -766,7 +767,8 @@ void GuiApplication::initialise()
 
     auto openMainWindow = [this]() {
         m_mainWindow->open();
-        if(m_settings->value<Settings::Core::FirstRun>()) {
+        if(m_settings->value<Settings::Core::FirstRun>()
+           && m_layoutProvider->currentLayout().name() != u"Side Effects Library"_s) {
             QMetaObject::invokeMethod(this, &GuiApplication::showQuickSetup, Qt::QueuedConnection);
         }
         QMetaObject::invokeMethod(m_mainWindow.get(), [this]() { checkTracksNeedUpdate(); }, Qt::QueuedConnection);
@@ -1951,6 +1953,7 @@ void GuiApplication::refreshAutoDetectedIconTheme() const
 
 void GuiApplication::registerLayouts()
 {
+    m_layoutProvider->registerLayout(R"({"Name":"Side Effects Library","Widgets":[{"SideEffectsLibrary":{}}]})");
     m_layoutProvider->registerLayout(
         R"({"Name":"Simple","Widgets":[{"SplitterVertical":{"Locked":[true,false,true],"State":"AAAA/wAAAAEAAAADAAAAHAAAAn0AAAAXAP////8BAAAAAgA=",
             "Widgets":[{"SplitterHorizontal":{"Locked":[true,false,false,false],"State":"AAAA/wAAAAEAAAAEAAAAggAABqEAAAA+AAAAHAD/////AQAAAAEA","Widgets":[
@@ -2067,6 +2070,12 @@ void GuiApplication::showScriptEditor()
 
 void GuiApplication::showSearchPlaylistDialog()
 {
+    for(auto* workspace : m_editableLayout->findWidgetsByType<SideEffects::SideEffectsLibrary>()) {
+        if(workspace->isVisibleTo(m_mainWindow.get())) {
+            workspace->focusSearch();
+            return;
+        }
+    }
     if(m_settings->value<Settings::Gui::PlaylistIntegratedSearch>() && focusIntegratedPlaylistSearch()) {
         return;
     }
@@ -2142,6 +2151,12 @@ void GuiApplication::showPlaylistManager()
 
 bool GuiApplication::focusIntegratedPlaylistSearch() const
 {
+    for(auto* workspace : m_editableLayout->findWidgetsByType<SideEffects::SideEffectsLibrary>()) {
+        if(workspace->isVisibleTo(m_mainWindow.get())) {
+            workspace->focusSearch();
+            return true;
+        }
+    }
     const auto playlists = m_editableLayout->findWidgetsByType<PlaylistWidget>();
     for(auto* playlist : playlists) {
         if(playlist && playlist->isVisibleTo(m_mainWindow.get()) && playlist->openIntegratedSearch()) {
@@ -2154,6 +2169,12 @@ bool GuiApplication::focusIntegratedPlaylistSearch() const
 
 void GuiApplication::focusSearchBar() const
 {
+    for(auto* workspace : m_editableLayout->findWidgetsByType<SideEffects::SideEffectsLibrary>()) {
+        if(workspace->isVisibleTo(m_mainWindow.get())) {
+            workspace->focusSearch();
+            return;
+        }
+    }
     const auto searchBars = m_editableLayout->findWidgetsByType<SearchWidget>();
     for(auto* searchBar : searchBars) {
         if(searchBar && searchBar->isVisibleTo(m_mainWindow.get())) {
@@ -2321,6 +2342,12 @@ AutoPlaylistDialog* GuiApplication::showAutoPlaylistDialog(Playlist* playlist)
 
 void GuiApplication::addFiles()
 {
+    for(auto* workspace : m_editableLayout->findWidgetsByType<SideEffects::SideEffectsLibrary>()) {
+        if(workspace->isVisibleTo(m_mainWindow.get())) {
+            workspace->importFiles();
+            return;
+        }
+    }
     const QString audioExtensions
         = Utils::extensionsToWildcards(m_core->audioLoader()->supportedFileExtensions()).join(" "_L1);
     const QString allExtensions = u"%1 %2"_s.arg(audioExtensions, u"*.cue"_s);
@@ -2351,6 +2378,12 @@ void GuiApplication::addFiles()
 
 void GuiApplication::addFolders()
 {
+    for(auto* workspace : m_editableLayout->findWidgetsByType<SideEffects::SideEffectsLibrary>()) {
+        if(workspace->isVisibleTo(m_mainWindow.get())) {
+            workspace->importFolder();
+            return;
+        }
+    }
     const auto dirs = QFileDialog::getExistingDirectoryUrl(m_mainWindow.get(), tr("Add Folders"), QDir::homePath(),
                                                            QFileDialog::DontResolveSymlinks);
 

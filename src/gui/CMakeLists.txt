@@ -1,4 +1,14 @@
 set(SOURCES
+    sideeffects/intakeutils.h
+    sideeffects/intakeutils.cpp
+    sideeffects/intakecontroller.h
+    sideeffects/intakecontroller.cpp
+    sideeffects/libraryquery.h
+    sideeffects/libraryquery.cpp
+    sideeffects/inboxwidget.h
+    sideeffects/inboxwidget.cpp
+    sideeffects/sideeffectslibrary.h
+    sideeffects/sideeffectslibrary.cpp
     #[[gersemi: sort]] #
     ${CMAKE_SOURCE_DIR}/include/gui/configdialog.h
     ${CMAKE_SOURCE_DIR}/include/gui/contextmenuutils.h

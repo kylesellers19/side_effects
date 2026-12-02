@@ -18,6 +18,9 @@
  */
 
 #include "widgets.h"
+#include "sideeffects/intakecontroller.h"
+#include "sideeffects/sideeffectslibrary.h"
+#include <utils/fypaths.h>
 
 #include "artwork/artworkdialog.h"
 #include "artwork/artworkfinder.h"
@@ -186,6 +189,28 @@ Widgets::~Widgets() = default;
 void Widgets::registerWidgets()
 {
     auto* provider = m_gui->widgetProvider();
+
+    auto* intake = new SideEffects::IntakeController(
+        m_core->library(), Utils::sharePath(u"intake"_s),
+        [this](const Track& track) {
+            auto* handler  = m_core->playlistHandler();
+            auto* playlist = handler->createPlaylist(tr("Imported Music"));
+            if(!playlist || playlist->isLocked())
+                return false;
+            if(std::ranges::none_of(playlist->tracks(),
+                                    [&track](const Track& existing) { return existing.id() == track.id(); }))
+                handler->appendToPlaylist(playlist->id(), {track});
+            handler->savePlaylist(playlist->id());
+            return true;
+        },
+        this);
+    provider->registerWidget(
+        u"SideEffectsLibrary"_s,
+        [this, intake]() {
+            return new SideEffects::SideEffectsLibrary(m_core, m_gui, m_coverProvider, m_playlistInteractor, intake,
+                                                       m_window);
+        },
+        tr("Side Effects Library"));
 
     provider->registerWidget(u"Dummy"_s, [this]() { return new Dummy(m_settings, m_window); }, tr("Dummy"));
     provider->setIsHidden(u"Dummy"_s, true);
