@@ -27,7 +27,7 @@ jobs:
         with:
           submodules: recursive
       - name: Install build and intake tools
-        run: brew install bison flex cmake ninja qt taglib ffmpeg icu4c@78 libarchive sdl2 llvm yt-dlp
+        run: brew install bison flex cmake ninja qt taglib ffmpeg icu4c@78 libarchive sdl2 llvm googletest yt-dlp
       - name: Build and test
         run: bash ci/side-effects-ci.sh
       - name: Keep test diagnostics on failure
