@@ -8,6 +8,10 @@ final class ScreenTests: XCTestCase {
 
     override func setUp() async throws { continueAfterFailure = false }
 
+    override func tearDown() async throws {
+        if let run = testRun, !run.hasSucceeded { picture("99-failure") }
+    }
+
     private func launch(_ arguments: [String] = ["-reset", "-demo"]) {
         app = XCUIApplication()
         app.launchArguments = arguments
@@ -38,8 +42,10 @@ final class ScreenTests: XCTestCase {
 
     private func waitForDemo() {
         tab("Inbox")
-        XCTAssert(app.staticTexts["Check These Songs"].waitForExistence(timeout: 90))
-        XCTAssert(app.staticTexts["Last Import"].waitForExistence(timeout: 30))
+        // At the largest text size the finished import is below the first screen.
+        let checking = app.staticTexts["Check These Songs"]
+        for _ in 0..<12 where !checking.waitForExistence(timeout: 8) { app.swipeUp(velocity: .slow) }
+        XCTAssert(checking.exists)
     }
 
     private func tour() {

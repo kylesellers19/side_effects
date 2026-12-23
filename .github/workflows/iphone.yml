@@ -56,6 +56,20 @@ jobs:
         run: |
           [ -d build/result.xcresult ] || exit 0
           xcrun xcresulttool export attachments --path build/result.xcresult --output-path build/screens
+      - name: Print screenshots
+        if: always() && matrix.part != 'unit'
+        run: |
+          python3 - <<'P'
+          import base64, json, os, subprocess
+          d = "build/screens/"
+          for t in json.load(open(d + "manifest.json")):
+              for a in t["attachments"]:
+                  n = a["suggestedHumanReadableName"].split("_")[0]
+                  if a["exportedFileName"].endswith(".png"):
+                      subprocess.run(["sips", "-Z", "1000", "-s", "format", "jpeg", "-s", "formatOptions", "55", d + a["exportedFileName"], "--out", "/tmp/s.jpg"], capture_output=True)
+                      b = base64.b64encode(open("/tmp/s.jpg", "rb").read()).decode()
+                      for i in range(0, len(b), 4000): print("SHOT", n, b[i:i+4000])
+          P
       - uses: actions/upload-artifact@v7
         if: always() && matrix.part != 'unit'
         with:

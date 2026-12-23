@@ -49,7 +49,7 @@ enum DemoLibrary {
             for (index, title) in album.songs.enumerated() {
                 pitch *= 1.0595
                 let tone = folder.appending(path: "tone.wav")
-                try writeTone(to: tone, pitch: pitch, seconds: 24)
+                try writeTone(to: tone, pitch: pitch, seconds: 150)
                 let id = try ImportFiles.hash(tone)
                 try files.moveItem(at: tone, to: folder.appending(path: "audio/\(id).wav"))
                 // One album has no artwork, as real libraries often do.
@@ -59,7 +59,7 @@ enum DemoLibrary {
                     "id": id, "file": "audio/\(id).wav", "artwork": hasArtwork ? "artwork/\(id).jpg" : NSNull(),
                     "title": title, "artists": [album.artist], "albumArtists": [album.artist], "album": album.title,
                     "genres": [album.genre], "trackNumber": index + 1, "discNumber": 1, "year": album.year,
-                    "duration": 24, "size": 1_000_000, "addedAt": 1_700_000_000 + songs.count * 86_400,
+                    "duration": 150, "size": 1_000_000, "addedAt": 1_700_000_000 + songs.count * 86_400,
                     "lastPlayedAt": NSNull(), "playCount": index, "rating": NSNull(), "loved": index == 0,
                 ])
             }
@@ -83,13 +83,15 @@ enum DemoLibrary {
             AVLinearPCMBitDepthKey: 16, AVLinearPCMIsFloatKey: false,
         ]
         let audio = try AVAudioFile(forWriting: file, settings: settings)
-        let frames = AVAudioFrameCount(seconds * 22_050)
+        // One short stretch is written over and over, which keeps long tones quick to make.
+        let length = min(seconds, 1)
+        let frames = AVAudioFrameCount(length * 22_050)
         guard let buffer = AVAudioPCMBuffer(pcmFormat: audio.processingFormat, frameCapacity: frames), let data = buffer.floatChannelData else { return }
         buffer.frameLength = frames
         for channel in 0..<Int(channels) {
             for frame in 0..<Int(frames) { data[channel][frame] = Float(sin(Double(frame) / 22_050 * pitch * 2 * .pi) * 0.1) }
         }
-        try audio.write(from: buffer)
+        for _ in 0..<Int((seconds / length).rounded()) { try audio.write(from: buffer) }
     }
 
     private static func cover(_ index: Int) -> Data {
