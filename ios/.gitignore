@@ -1,0 +1,16 @@
+# Music, exports and databases never belong in this public repository.
+*.mp3
+*.m4a
+*.aac
+*.flac
+*.wav
+*.aif
+*.aiff
+*.db
+manifest.json
+Side Effects Library/
+xcuserdata/
+DerivedData/
+build/
+*.xcresult
+__pycache__/

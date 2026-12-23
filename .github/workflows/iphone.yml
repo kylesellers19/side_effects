@@ -1,0 +1,56 @@
+name: iPhone app
+
+on:
+  push:
+    branches: [claude/iphone-app]
+    paths: ["ios/**", ".github/workflows/iphone.yml"]
+  pull_request:
+    paths: ["ios/**", ".github/workflows/iphone.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v7
+      - name: Test the exporter
+        run: python3 -m unittest discover -s tools
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project SideEffects.xcodeproj -scheme SideEffects \
+            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet 2>&1 | tee build.log
+      - name: Unit tests
+        run: |
+          xcodebuild test-without-building -project SideEffects.xcodeproj -scheme SideEffects \
+            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build -parallel-testing-enabled NO \
+            -only-testing:SideEffectsTests
+      - name: Screen tests
+        if: success() || failure()
+        run: |
+          xcodebuild test-without-building -project SideEffects.xcodeproj -scheme SideEffects \
+            -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build -parallel-testing-enabled NO \
+            -only-testing:SideEffectsUITests -resultBundlePath build/screens.xcresult
+      - name: Collect screenshots
+        if: always()
+        run: |
+          [ -d build/screens.xcresult ] || exit 0
+          xcrun xcresulttool export attachments --path build/screens.xcresult --output-path build/screens
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: screens
+          path: ios/build/screens
+          if-no-files-found: ignore
+          retention-days: 7

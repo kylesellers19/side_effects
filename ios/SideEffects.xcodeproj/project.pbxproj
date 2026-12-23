@@ -1,0 +1,462 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXContainerItemProxy section */
+		C16640D2A601DC10C5DD150F = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = 44BEFF635430308188995BB1;
+			remoteInfo = SideEffects;
+		};
+		D1D95CA936A14103718E2E8E = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46F86FAA6BBF9AC94A7E4595;
+			proxyType = 1;
+			remoteGlobalIDString = 44BEFF635430308188995BB1;
+			remoteInfo = SideEffects;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A9D319E1246B436078C0A9C0 /* SideEffects.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = SideEffects.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		246093ECA6275DA774519BBB /* SideEffectsTests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = SideEffectsTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		3EE0D491A99D5A1498F4E40C /* SideEffectsUITests.xctest */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = SideEffectsUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		CAF9B6B99962BF5C22648242 /* SideEffects-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "SideEffects-Info.plist";
+			sourceTree = "<group>";
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		24ED4E40FB8396E4E2A77E31 /* SideEffects */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SideEffects;
+			sourceTree = "<group>";
+		};
+		24851D7D21E649E9622E9C5F /* SideEffectsTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SideEffectsTests;
+			sourceTree = "<group>";
+		};
+		B6501A8ACA4A7731B295DA31 /* SideEffectsUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = SideEffectsUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		18E6A8D76C935197160D9429 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5CCFF6476B657E971A6B4ADD /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0866849B003C31CE17726D6D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		FAD58DE7366495DB4650CFEF = {
+			isa = PBXGroup;
+			children = (
+				24ED4E40FB8396E4E2A77E31,
+				24851D7D21E649E9622E9C5F,
+				B6501A8ACA4A7731B295DA31,
+				CAF9B6B99962BF5C22648242,
+				86024CAD1E83101D97359D73,
+			);
+			sourceTree = "<group>";
+		};
+		86024CAD1E83101D97359D73 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A9D319E1246B436078C0A9C0,
+				246093ECA6275DA774519BBB,
+				3EE0D491A99D5A1498F4E40C,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		44BEFF635430308188995BB1 /* SideEffects */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AFB6BB4F3ED9183FDDB05041;
+			buildPhases = (
+				FBCB1107AEC77D6787CCB38A,
+				18E6A8D76C935197160D9429,
+				890527EECBA73CDEB5BA3BFC,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				24ED4E40FB8396E4E2A77E31,
+			);
+			name = SideEffects;
+			productName = SideEffects;
+			productReference = A9D319E1246B436078C0A9C0;
+			productType = "com.apple.product-type.application";
+		};
+		5F1D1A195CD023EE723CF00D /* SideEffectsTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A27A5DAB259849DF5441A5E7;
+			buildPhases = (
+				80768AF87980FD590A9DFE78,
+				5CCFF6476B657E971A6B4ADD,
+				3399DAE2CA159B96CAF561D6,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				5A1AC48E5963278901B514D7,
+			);
+			fileSystemSynchronizedGroups = (
+				24851D7D21E649E9622E9C5F,
+			);
+			name = SideEffectsTests;
+			productName = SideEffectsTests;
+			productReference = 246093ECA6275DA774519BBB;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		1D75C60E68D5E2065F4480CD /* SideEffectsUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BE1452C63589061C9B653CB6;
+			buildPhases = (
+				064BC9A96365EBFD12EAB33C,
+				0866849B003C31CE17726D6D,
+				A08E4DA17516F7D2C6AFD387,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				647212BE2BC7B5A73432D08A,
+			);
+			fileSystemSynchronizedGroups = (
+				B6501A8ACA4A7731B295DA31,
+			);
+			name = SideEffectsUITests;
+			productName = SideEffectsUITests;
+			productReference = 3EE0D491A99D5A1498F4E40C;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		46F86FAA6BBF9AC94A7E4595 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2600;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					44BEFF635430308188995BB1 = {
+						CreatedOnToolsVersion = 26.0;
+					};
+					5F1D1A195CD023EE723CF00D = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 44BEFF635430308188995BB1;
+					};
+					1D75C60E68D5E2065F4480CD = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 44BEFF635430308188995BB1;
+					};
+				};
+			};
+			buildConfigurationList = 2D6CADEF21B99EA5E890ABE8;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = FAD58DE7366495DB4650CFEF;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 86024CAD1E83101D97359D73;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				44BEFF635430308188995BB1,
+				5F1D1A195CD023EE723CF00D,
+				1D75C60E68D5E2065F4480CD,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		890527EECBA73CDEB5BA3BFC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3399DAE2CA159B96CAF561D6 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A08E4DA17516F7D2C6AFD387 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		FBCB1107AEC77D6787CCB38A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		80768AF87980FD590A9DFE78 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		064BC9A96365EBFD12EAB33C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		5A1AC48E5963278901B514D7 = {
+			isa = PBXTargetDependency;
+			target = 44BEFF635430308188995BB1;
+			targetProxy = C16640D2A601DC10C5DD150F;
+		};
+		647212BE2BC7B5A73432D08A = {
+			isa = PBXTargetDependency;
+			target = 44BEFF635430308188995BB1;
+			targetProxy = D1D95CA936A14103718E2E8E;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		E83746AF8591C949E164F5B9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		9CFB742C1EB73AE70A341C6A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		6A3BAF2E9A86C85D1699797A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = "SideEffects-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Side Effects";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.kylesellers.sideeffects;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+			};
+			name = Debug;
+		};
+		8E7FC3717058EA76AEC3C08A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				INFOPLIST_FILE = "SideEffects-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Side Effects";
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.music";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.kylesellers.sideeffects;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+			};
+			name = Release;
+		};
+		0DBF2BAC33AF7ABA4F95EC52 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.kylesellers.sideeffects.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SideEffects.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SideEffects";
+			};
+			name = Debug;
+		};
+		C06D6D5BCED1B6C018AEBF57 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				PRODUCT_BUNDLE_IDENTIFIER = com.kylesellers.sideeffects.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/SideEffects.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/SideEffects";
+			};
+			name = Release;
+		};
+		4EA10F980F0909E77EA3B05D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.kylesellers.sideeffects.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = SideEffects;
+			};
+			name = Debug;
+		};
+		5521FB2F96B27BE31F73E894 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = com.kylesellers.sideeffects.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = SideEffects;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		2D6CADEF21B99EA5E890ABE8 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E83746AF8591C949E164F5B9,
+				9CFB742C1EB73AE70A341C6A,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AFB6BB4F3ED9183FDDB05041 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6A3BAF2E9A86C85D1699797A,
+				8E7FC3717058EA76AEC3C08A,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A27A5DAB259849DF5441A5E7 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0DBF2BAC33AF7ABA4F95EC52,
+				C06D6D5BCED1B6C018AEBF57,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BE1452C63589061C9B653CB6 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4EA10F980F0909E77EA3B05D,
+				5521FB2F96B27BE31F73E894,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595 /* Project object */;
+}
