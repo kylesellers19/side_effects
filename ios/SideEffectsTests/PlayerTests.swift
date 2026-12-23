@@ -7,10 +7,11 @@ import Testing
 @MainActor @Suite(.serialized)
 final class PlayerTests {
     private let store: LibraryStore
+    private let folder: URL
     private var player: Player!
 
     init() throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
+        folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
         store = LibraryStore(storage: Storage(root: folder))
         // Mono and stereo tones need different engine connections.
         let tones: [(String, Double, AVAudioChannelCount)] = [("a", 2, 1), ("b", 2, 1), ("c", 2, 2), ("long", 30, 1)]
@@ -24,7 +25,7 @@ final class PlayerTests {
         player = Player(store: store)
     }
 
-    deinit { try? FileManager.default.removeItem(at: store.storage.root) }
+    deinit { try? FileManager.default.removeItem(at: folder) }
 
     private func wait(_ seconds: Double = 10, until condition: () -> Bool) async throws -> Bool {
         let end = Date.now.addingTimeInterval(seconds)
