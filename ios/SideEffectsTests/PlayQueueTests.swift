@@ -129,11 +129,13 @@ struct PlayQueueTests {
 
     @Test func forgettingTheCurrentSong() {
         var queue = queue()
-        #expect(queue.forget(["a", "c"]))
+        let lostCurrent = queue.forget(["a", "c"])
+        #expect(lostCurrent)
         #expect(queue.current == nil)
         #expect(queue.advance() == "b")
         #expect(upcoming(queue) == ["d"])
-        #expect(!queue.forget(["d"]))
+        let lostAgain = queue.forget(["d"])
+        #expect(!lostAgain)
         #expect(queue.advance() == nil)
     }
 

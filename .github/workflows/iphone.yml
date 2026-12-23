@@ -41,7 +41,9 @@ jobs:
         run: python3 -m unittest discover -s tools
       - name: Build
         run: |
-          (xcrun simctl boot 'iPhone 17' || true) &
+          # The list of simulators is empty for a while on a fresh machine.
+          for _ in {1..30}; do xcrun simctl list devices available | grep -q 'iPhone 17 (' && break; sleep 5; done
+          xcrun simctl boot 'iPhone 17' || true
           xcodebuild build-for-testing -project SideEffects.xcodeproj -scheme SideEffects \
             -destination "$DESTINATION" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
       - name: Test
