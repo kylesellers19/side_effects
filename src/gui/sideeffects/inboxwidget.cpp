@@ -185,7 +185,7 @@ void InboxWidget::showSelection()
     m_detail->setText(
         j.message + u'\n'
         + (j.destination.isEmpty() ? (j.remote ? persistentUrl(QUrl{j.source}) : j.source) : j.destination)
-        + (j.duration > 0 ? tr("\n%1 seconds · %2").arg(j.duration, 0, u'f', 1).arg(j.conversion) : QString{}));
+        + (j.duration > 0 ? tr("\n%1 seconds · %2").arg(j.duration, 0, 'f', 1).arg(j.conversion) : QString{}));
     if(j.state == u"Needs Review"_s) {
         m_title->setText(j.title);
         m_artist->setText(j.artist);
@@ -227,7 +227,7 @@ void InboxWidget::preview(const QJsonObject& metadata)
     auto* layout = new QFormLayout(&dialog);
     layout->addRow(plainLabel(tr("Source: %1\nDuration: %2 seconds\nUploader is source information, not an artist tag.")
                                   .arg(metadata.value(u"uploader"_s).toString())
-                                  .arg(metadata.value(u"duration"_s).toDouble(), 0, u'f', 1),
+                                  .arg(metadata.value(u"duration"_s).toDouble(), 0, 'f', 1),
                               &dialog));
     QLineEdit title(metadata.value(u"title"_s).toString(), &dialog),
         artist(metadata.value(u"artist"_s).toString(), &dialog), album(metadata.value(u"album"_s).toString(), &dialog);

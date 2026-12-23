@@ -4,6 +4,7 @@
 #include <QTimer>
 #include <gui/fywidget.h>
 class QListWidget;
+class QListWidgetItem;
 class QLineEdit;
 class QComboBox;
 class QLabel;
@@ -48,6 +49,10 @@ private:
     void query();
     void nowPlaying();
     void selectTrack(int id);
+    TrackList actionTracks() const;
+    void updateActions();
+    void updateUpcoming();
+    void playUpcoming(QListWidgetItem* item);
     void restoreSelection();
     Application* m_core;
     GuiApplication* m_gui;
@@ -65,9 +70,12 @@ private:
     QToolButton *m_browserToggle, *m_queueToggle;
     PlaylistWidget *m_libraryTable, *m_playlistTable;
     QueueViewer* m_queue;
+    QToolButton *m_edit, *m_favorite;
+    QLabel* m_upcomingHeading;
+    QListWidget* m_upcoming;
     InboxWidget* m_inbox;
     QList<FyWidget*> m_controls;
-    QTimer m_refresh;
+    QTimer m_refresh, m_upcomingRefresh;
     QString m_collection{QStringLiteral("songs")};
     int m_revision{0}, m_revealId{-1};
     QList<int> m_savedSelection;

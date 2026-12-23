@@ -81,12 +81,12 @@ IntakeController::IntakeController(MusicLibrary* library, QString directory,
     , m_directory{std::move(directory)}
 {
     const auto music = QStandardPaths::writableLocation(QStandardPaths::MusicLocation);
-    m_settings = {{u"managedFolder"_s, QString{music + u"/Side Effects/Media"_s}},
-                  {u"watchFolder"_s,
-                   QString{QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + u"/Side Effects"_s}},
-                  {u"watchEnabled"_s, false},
-                  {u"automatic"_s, false},
-                  {u"copy"_s, true}};
+    m_settings       = {{u"managedFolder"_s, QString{music + u"/Side Effects/Media"_s}},
+                        {u"watchFolder"_s,
+                         QString{QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) + u"/Side Effects"_s}},
+                        {u"watchEnabled"_s, false},
+                        {u"automatic"_s, false},
+                        {u"copy"_s, true}};
     QFile file{m_directory + u"/inbox.json"_s};
     if(file.exists()) {
         if(!file.open(QIODevice::ReadOnly))
@@ -575,14 +575,18 @@ void IntakeController::inspect(const QString& path)
             if(!j->reviewed
                && (j->requireReview || j->title.isEmpty() || j->artist.isEmpty() || info.audioStreams > 1
                    || (extraction && audioContainer(info.codec).isEmpty()))) {
-                if(j->title.isEmpty())
-                    j->title = QFileInfo{path}.completeBaseName();
+                if(j->title.isEmpty()) {
+                    const auto suggested = suggestDetails(QFileInfo{path}.completeBaseName());
+                    j->title             = suggested.title;
+                    if(j->artist.isEmpty())
+                        j->artist = suggested.artist;
+                }
                 finish(u"Needs Review"_s,
                        QString{u"Check title and artist. Audio streams: %1. %2"_s}
                            .arg(info.audioStreams)
                            .arg(audioContainer(info.codec).isEmpty()
                                     ? u"Select AAC compatibility conversion for this codec."_s
-                                    : u"Metadata is saved in the library; originals stay unchanged."_s));
+                                    : u"Details are saved in the library and its copy; originals stay unchanged."_s));
                 return;
             }
             if(j->audioStream < 0 || j->audioStream >= info.audioStreams) {
@@ -756,7 +760,10 @@ void IntakeController::completeScan(int id, bool cancelled)
         return;
     }
     j->trackId = imported.id();
-    // Reviewed metadata lives in the existing library, never silently in source files.
+    // Reviewed metadata goes to the library and the managed copy, never to source files.
+    const bool corrected = (!j->title.isEmpty() && j->title != imported.title())
+                        || (!j->artist.isEmpty() && QStringList{j->artist} != imported.artists())
+                        || (!j->album.isEmpty() && j->album != imported.album());
     if(!j->title.isEmpty())
         imported.setTitle(j->title);
     if(!j->artist.isEmpty())
@@ -764,12 +771,17 @@ void IntakeController::completeScan(int id, bool cancelled)
     if(!j->album.isEmpty())
         imported.setAlbum(j->album);
     m_library->updateTrackMetadata({imported});
+    const bool managedCopy = j->destination != j->source;
     // Unmanaged tracks without a playlist reference are pruned by the core on restart.
     if(!m_retainTrack || !m_retainTrack(imported)) {
         finish(u"Failed"_s,
                u"The file is safe, but its Imported Music playlist reference could not be saved. Retry to finish."_s);
         return;
     }
+    // Keep the details with the managed copy, so reloading tags or moving the file doesn't lose them.
+    // Last, because it changes the file's hash. Referenced originals are never written.
+    if(managedCopy && corrected)
+        m_library->writeTrackMetadata({imported});
     finish(u"Complete"_s, u"Added to your library. Original file preserved."_s);
 }
 

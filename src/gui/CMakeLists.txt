@@ -5,6 +5,8 @@ set(SOURCES
     sideeffects/intakecontroller.cpp
     sideeffects/libraryquery.h
     sideeffects/libraryquery.cpp
+    sideeffects/upnext.cpp
+    sideeffects/upnext.h
     sideeffects/inboxwidget.h
     sideeffects/inboxwidget.cpp
     sideeffects/sideeffectslibrary.h

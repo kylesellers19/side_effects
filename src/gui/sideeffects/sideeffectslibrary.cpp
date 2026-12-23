@@ -12,6 +12,7 @@
 #include "playlist/playlistview.h"
 #include "playlist/playlistwidget.h"
 #include "queueviewer/queueviewer.h"
+#include "upnext.h"
 #include <QComboBox>
 #include <QDragEnterEvent>
 #include <QDropEvent>
@@ -155,23 +156,26 @@ SideEffectsLibrary::SideEffectsLibrary(Application* core, GuiApplication* gui, C
         columnsMenu->clear();
         (m_collection.startsWith(u"playlist:"_s) ? m_playlistTable : m_libraryTable)->populateColumnsMenu(columnsMenu);
     });
-    auto* edit = new QToolButton(main);
-    edit->setText(tr("Edit details…"));
-    tools->addWidget(edit);
-    connect(edit, &QToolButton::clicked, this, [this]() {
-        const auto tracks = m_gui->trackSelection()->displayTracks();
+    m_edit = new QToolButton(main);
+    m_edit->setText(tr("Edit details…"));
+    tools->addWidget(m_edit);
+    connect(m_edit, &QToolButton::clicked, this, [this]() {
+        const auto tracks = actionTracks();
         if(!tracks.empty())
             m_gui->propertiesDialog()->show(tracks);
     });
-    auto* favorite = new QToolButton(main);
-    favorite->setText(tr("♥ Favorite"));
-    tools->addWidget(favorite);
-    connect(favorite, &QToolButton::clicked, this, [this]() {
-        auto tracks     = m_gui->trackSelection()->displayTracks();
+    m_favorite = new QToolButton(main);
+    m_favorite->setCheckable(true);
+    m_favorite->setText(tr("♡ Favorite"));
+    tools->addWidget(m_favorite);
+    connect(m_favorite, &QToolButton::clicked, this, [this]() {
+        auto tracks     = actionTracks();
         const bool love = std::ranges::any_of(tracks, [](const Track& track) { return !track.isLoved(); });
         for(auto& track : tracks)
             track.setLoved(love);
-        m_core->library()->updateTrackStats(tracks, Track::Stat::Loved);
+        if(!tracks.empty())
+            m_core->library()->updateTrackStats(tracks, Track::Stat::Loved);
+        updateActions();
     });
     tools->addStretch();
     m_count = new QLabel(main);
@@ -244,9 +248,13 @@ SideEffectsLibrary::SideEffectsLibrary(Application* core, GuiApplication* gui, C
     for(auto* table : {m_libraryTable, m_playlistTable}) {
         table->view()->installEventFilter(this);
         table->view()->viewport()->installEventFilter(this);
+        connect(table->view()->selectionModel(), &QItemSelectionModel::selectionChanged, this,
+                &SideEffectsLibrary::updateActions);
     }
     connect(m_libraryTable->view()->model(), &QAbstractItemModel::modelReset, this,
             [this]() { QTimer::singleShot(0, this, &SideEffectsLibrary::restoreSelection); });
+    connect(m_playlistTable->view()->model(), &QAbstractItemModel::modelReset, this,
+            [this]() { QTimer::singleShot(0, this, &SideEffectsLibrary::updateActions); });
     m_pages->addWidget(m_browsePage);
     m_inbox = new InboxWidget(intake, m_pages);
     m_pages->addWidget(m_inbox);
@@ -269,9 +277,8 @@ SideEffectsLibrary::SideEffectsLibrary(Application* core, GuiApplication* gui, C
     qfont.setBold(true);
     queueHeading->setFont(qfont);
     queueLayout->addWidget(queueHeading);
-    auto* explanation = new QLabel(tr("Queued tracks play first, followed by the current playback source. Drag to "
-                                      "reorder; use the context menu to remove."),
-                                   m_queuePanel);
+    auto* explanation
+        = new QLabel(tr("Songs you queue play first. Drag them to reorder, or right-click to remove."), m_queuePanel);
     explanation->setWordWrap(true);
     queueLayout->addWidget(explanation);
     m_queue     = new QueueViewer(core, gui->actionManager(), interactor, gui->trackSelection(), gui->coverRepository(),
@@ -280,6 +287,18 @@ SideEffectsLibrary::SideEffectsLibrary(Application* core, GuiApplication* gui, C
     config.displayMode = QueueViewer::DisplayMode::UpcomingTracks;
     m_queue->applyConfig(config);
     queueLayout->addWidget(m_queue, 1);
+    m_upcomingHeading = new QLabel(m_queuePanel);
+    m_upcomingHeading->setFont(qfont);
+    m_upcomingHeading->setTextFormat(Qt::PlainText);
+    m_upcomingHeading->setWordWrap(true);
+    queueLayout->addWidget(m_upcomingHeading);
+    m_upcoming = new QListWidget(m_queuePanel);
+    m_upcoming->setAccessibleName(tr("Playing next"));
+    m_upcoming->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    m_upcoming->setTextElideMode(Qt::ElideRight);
+    m_upcoming->setToolTip(tr("Double-click to play"));
+    queueLayout->addWidget(m_upcoming, 2);
+    connect(m_upcoming, &QListWidget::itemActivated, this, &SideEffectsLibrary::playUpcoming);
     m_queuePanel->setMinimumWidth(240);
     m_queuePanel->hide();
     auto* bottom = new QWidget(this);
@@ -317,7 +336,22 @@ SideEffectsLibrary::SideEffectsLibrary(Application* core, GuiApplication* gui, C
     m_vertical->setSizes({180, 500});
     connect(m_browserToggle, &QToolButton::toggled, this,
             [this](bool shown) { m_facetsPanel->setVisible(shown && !m_collection.startsWith(u"playlist:"_s)); });
-    connect(m_queueToggle, &QToolButton::toggled, m_queuePanel, &QWidget::setVisible);
+    connect(m_queueToggle, &QToolButton::toggled, this, [this](bool shown) {
+        m_queuePanel->setVisible(shown);
+        m_upcomingRefresh.start();
+    });
+    // A short delay lets the active playlist and its position settle after a track change.
+    m_upcomingRefresh.setSingleShot(true);
+    m_upcomingRefresh.setInterval(50);
+    connect(&m_upcomingRefresh, &QTimer::timeout, this, &SideEffectsLibrary::updateUpcoming);
+    auto upcomingChanged = [this]() {
+        m_upcomingRefresh.start();
+    };
+    connect(core->playerController(), &PlayerController::playlistTrackChanged, this, upcomingChanged);
+    connect(core->playerController(), &PlayerController::playlistTrackUpdated, this, upcomingChanged);
+    connect(core->playerController(), &PlayerController::playModeChanged, this, upcomingChanged);
+    connect(core->playerController(), &PlayerController::playStateChanged, this, upcomingChanged);
+    connect(core->playerController(), &PlayerController::playbackQueueModeChanged, this, upcomingChanged);
     connect(m_search, &QLineEdit::textChanged, this, &SideEffectsLibrary::refresh);
     connect(m_scope, &QComboBox::currentIndexChanged, this, [this](int scope) {
         if(scope == 0 && m_collection.startsWith(u"playlist:"_s))
@@ -343,6 +377,13 @@ SideEffectsLibrary::SideEffectsLibrary(Application* core, GuiApplication* gui, C
     connect(library, &MusicLibrary::tracksDeleted, this, &SideEffectsLibrary::refresh);
     connect(library, &MusicLibrary::tracksStatsChanged, this, &SideEffectsLibrary::refresh);
     auto* playlists = core->playlistHandler();
+    connect(playlists, &PlaylistHandler::activePlaylistChanged, this, upcomingChanged);
+    connect(playlists, &PlaylistHandler::activePlaylistDeleted, this, upcomingChanged);
+    connect(playlists, &PlaylistHandler::tracksAdded, this, upcomingChanged);
+    connect(playlists, &PlaylistHandler::tracksPatched, this, upcomingChanged);
+    connect(playlists, &PlaylistHandler::tracksChanged, this, upcomingChanged);
+    connect(playlists, &PlaylistHandler::tracksUpdated, this, upcomingChanged);
+    connect(playlists, &PlaylistHandler::tracksRemoved, this, upcomingChanged);
     connect(playlists, &PlaylistHandler::playlistsPopulated, this, [this]() {
         updateSidebar();
         navigate(m_collection);
@@ -376,6 +417,7 @@ SideEffectsLibrary::SideEffectsLibrary(Application* core, GuiApplication* gui, C
     }
     updateSidebar();
     nowPlaying();
+    updateUpcoming();
 }
 QString SideEffectsLibrary::name() const
 {
@@ -463,6 +505,7 @@ void SideEffectsLibrary::navigate(const QString& collection)
     for(int i = 0; i < m_sidebar->count(); ++i)
         if(m_sidebar->item(i)->data(Qt::UserRole).toString() == m_collection)
             m_sidebar->setCurrentRow(i);
+    updateActions();
     refresh();
 }
 void SideEffectsLibrary::refresh()
@@ -537,6 +580,7 @@ void SideEffectsLibrary::restoreSelection()
             view->selectionModel()->select(matches.front(), QItemSelectionModel::Select | QItemSelectionModel::Rows);
     }
     view->verticalScrollBar()->setValue(m_savedScroll);
+    updateActions();
     if(m_revealId >= 0) {
         const int id = m_revealId;
         m_revealId   = -1;
@@ -555,8 +599,83 @@ void SideEffectsLibrary::selectTrack(int id)
         view->setFocus();
     }
 }
+TrackList SideEffectsLibrary::actionTracks() const
+{
+    // Read the visible table rather than the shared selection, which is cleared while the table refreshes.
+    auto* table = m_tables->currentWidget() == m_playlistTable ? m_playlistTable : m_libraryTable;
+    TrackList tracks;
+    for(const auto& index : table->view()->selectionModel()->selectedRows()) {
+        if(index.data(PlaylistItem::Type).toInt() == PlaylistItem::Track) {
+            const auto track = m_core->library()->trackForId(index.data(PlaylistItem::TrackId).toInt());
+            if(track.isValid())
+                tracks.push_back(track);
+        }
+    }
+    if(tracks.empty()) {
+        const auto playing = m_core->library()->trackForId(m_core->playerController()->currentTrackId());
+        if(playing.isValid())
+            tracks.push_back(playing);
+    }
+    return tracks;
+}
+void SideEffectsLibrary::updateActions()
+{
+    const auto tracks    = m_collection == u"inbox"_s ? TrackList{} : actionTracks();
+    const bool favorites = !tracks.empty() && std::ranges::all_of(tracks, &Track::isLoved);
+    m_edit->setEnabled(!tracks.empty());
+    m_favorite->setEnabled(!tracks.empty());
+    m_favorite->setChecked(favorites);
+    m_favorite->setText(favorites ? tr("♥ Favorite") : tr("♡ Favorite"));
+    const QString target = tracks.size() == 1 ? tracks.front().effectiveTitle() : tr("%1 songs").arg(tracks.size());
+    m_favorite->setToolTip(tracks.empty() ? tr("Select or play a song first")
+                           : favorites    ? tr("Remove from Favorites: %1").arg(target)
+                                          : tr("Add to Favorites: %1").arg(target));
+}
+void SideEffectsLibrary::updateUpcoming()
+{
+    auto* player = m_core->playerController();
+    // The queue itself lists everything in this mode.
+    const bool sourceQueue = player->playbackQueueMode() == PlaybackQueueMode::QueueAsPlaybackSource;
+    m_upcomingHeading->setVisible(!sourceQueue);
+    m_upcoming->setVisible(!sourceQueue);
+    if(sourceQueue || !m_queueToggle->isChecked())
+        return;
+    m_upcoming->clear();
+    auto* playlist    = m_core->playlistHandler()->activePlaylist();
+    const bool active = playlist && player->playState() != Player::PlayState::Stopped;
+    m_upcomingHeading->setText(!active                   ? tr("Then: nothing playing")
+                               : playlist->isTemporary() ? tr("Then from your library")
+                                                         : tr("Then from %1").arg(playlist->name()));
+    if(!active)
+        return;
+    const auto mode = player->playMode();
+    if(!hasPredictableOrder(mode)) {
+        m_upcomingHeading->setText(mode & Playlist::RepeatTrack ? tr("Then: repeating this song")
+                                                                : tr("Then: a random song"));
+        return;
+    }
+    for(const int index : upcomingIndexes(playlist, mode, 50)) {
+        const auto track = playlist->track(index);
+        if(!track)
+            continue;
+        const QString artist = track->artists().join(u", "_s);
+        auto* item           = new QListWidgetItem(
+            artist.isEmpty() ? track->effectiveTitle() : track->effectiveTitle() + u" · "_s + artist, m_upcoming);
+        item->setData(Qt::UserRole, index);
+    }
+    if(m_upcoming->count() == 0)
+        m_upcomingHeading->setText(tr("Then: end of the list"));
+}
+void SideEffectsLibrary::playUpcoming(QListWidgetItem* item)
+{
+    if(auto* playlist = m_core->playlistHandler()->activePlaylist()) {
+        playlist->changeCurrentIndex(item->data(Qt::UserRole).toInt());
+        m_core->playerController()->startPlayback(playlist);
+    }
+}
 void SideEffectsLibrary::nowPlaying()
 {
+    updateActions();
     const auto track = m_core->playerController()->currentTrack();
     m_playing->setText(track.isValid() ? track.title() + u'\n' + track.artists().join(u", "_s) : tr("Nothing playing"));
     m_playing->setToolTip(m_playing->text());

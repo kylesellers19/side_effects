@@ -24,6 +24,12 @@ struct FYGUI_EXPORT FileResult
     bool cancelled{false};
 };
 
+struct FYGUI_EXPORT SuggestedDetails
+{
+    QString title, artist;
+};
+// Best guess from an "Artist - Title" file name. Always shown for confirmation, never applied silently.
+FYGUI_EXPORT SuggestedDetails suggestDetails(const QString& fileName);
 FYGUI_EXPORT bool isMediaFile(const QString& path);
 FYGUI_EXPORT bool isVideoFile(const QString& path);
 FYGUI_EXPORT bool isPermittedUrl(const QUrl& url);

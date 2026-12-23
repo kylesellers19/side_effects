@@ -101,6 +101,25 @@ MediaInfo probeInfo(const QByteArray& json)
     return result;
 }
 
+SuggestedDetails suggestDetails(const QString& fileName)
+{
+    QString name = fileName.simplified();
+    // Credits such as "Produced by ..." belong to neither field.
+    name.remove(QRegularExpression{uR"(\s*[\(\[]?\b(?:produced|prod\.?)\s+by\b.*$)"_s,
+                                   QRegularExpression::CaseInsensitiveOption});
+    if(name.isEmpty())
+        return {fileName.simplified(), {}};
+    const auto split = name.indexOf(u" - "_s);
+    if(split <= 0 || name.mid(split + 3).trimmed().isEmpty())
+        return {name, {}};
+    const QString artist = name.left(split).trimmed();
+    // "01 - Song" is a track number, not an artist.
+    static const QRegularExpression number{u"^\\d{1,3}\\.?$"_s};
+    if(number.match(artist).hasMatch())
+        return {name.mid(split + 3).trimmed(), {}};
+    return {name.mid(split + 3).trimmed(), artist};
+}
+
 QString audioContainer(const QString& codec)
 {
     if(codec == u"aac"_s || codec == u"alac"_s)

@@ -12,7 +12,7 @@ Choose **Layout → Side Effects Library** in an existing profile. New profiles 
 - Genre, Artist, and Album support multiple selections (Command/Shift on macOS). Selections combine within each column and narrow across columns. Each All button clears just that column.
 - The table supports resizable/reorderable columns, ratings and play counts. Use **Columns** for Date Added, Genre, Year, Codec, and other existing fields.
 - Double-click plays. **Edit details…** opens the existing metadata editor; F2 is the explicit inline edit gesture when a field is editable. The metadata editor can write tags, so review its actions before saving.
-- Playback stays at the bottom. **Queue** shows queued tracks followed by the current playback source, with the existing reorder/remove controls.
+- Playback stays at the bottom. **Queue** shows songs you queued, then what follows from the current library view or playlist. Double-click an upcoming song to jump to it.
 
 ## Music Inbox
 
@@ -28,7 +28,7 @@ The Inbox stores a separate job journal, not a second music database. Jobs expos
 
 ### Storage and Downloads
 
-The default managed folder is `~/Music/Side Effects/Media`. **Inbox settings** chooses copy or reference mode for local audio. Referenced files must remain at their original paths. Video extraction and URL downloads always produce managed audio. Originals are never moved, deleted, or retagged by intake; review corrections are saved in the library database.
+The default managed folder is `~/Music/Side Effects/Media`. **Inbox settings** chooses copy or reference mode for local audio. Referenced files must remain at their original paths. Video extraction and URL downloads always produce managed audio. Originals are never moved, deleted, or retagged by intake; review corrections are saved in the library database and written to the managed copy, so they survive a tag reload. Referenced files are never written.
 
 Downloads watching is **off by default**. Opt in to a specific folder, such as `~/Downloads/Side Effects`. Watching operates only while the app is open, reconciles existing files on startup, ignores partial downloads and symlinks, and requires three unchanged observations. By default discoveries wait for review; automatic intake of fully tagged files is a separate setting. Keep managed music outside the watched tree.
 

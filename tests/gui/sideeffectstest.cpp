@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "gui/sideeffects/intakecontroller.h"
 #include "gui/sideeffects/libraryquery.h"
+#include "gui/sideeffects/upnext.h"
 #include "testutils.h"
 #include <QCoreApplication>
 #include <QDir>
@@ -17,6 +18,7 @@
 #include <QThreadPool>
 #include <gtest/gtest.h>
 #include <iostream>
+#include <utils/settings/settingsmanager.h>
 
 using namespace Qt::StringLiterals;
 using namespace Fooyin;
@@ -69,7 +71,14 @@ public:
             Q_EMIT tracksScanned(id, added);
             Q_EMIT scanFinished(id, ScanRequest::Files, false);
         });
-        return {.type = ScanRequest::Files, .id = id, .cancel = []() { }};
+        return {.type = ScanRequest::Files, .id = id, .cancel = []() {
+                }};
+    }
+    TrackList written;
+    WriteRequest writeTrackMetadata(const TrackList& tracks) override
+    {
+        written = tracks;
+        return {};
     }
     void updateTrackMetadata(const TrackList& updated) override
     {
@@ -189,6 +198,71 @@ TEST(SideEffectsMedia, AtomicCopyPreservesOriginalAndRejectsCollision)
     auto cancelled = std::make_shared<std::atomic_bool>(true);
     EXPECT_TRUE(copyMedia(source, dir.filePath(u"cancelled.wav"_s), cancelled).cancelled);
     EXPECT_FALSE(QFileInfo::exists(dir.filePath(u"cancelled.wav"_s)));
+}
+TEST(SideEffectsMedia, FileNamesSuggestArtistAndTitle)
+{
+    const auto song = suggestDetails(u"LGP QUA - Ruthless ft. Zah Sosaa Produced by Jahlil beats"_s);
+    EXPECT_EQ(song.artist, u"LGP QUA"_s);
+    EXPECT_EQ(song.title, u"Ruthless ft. Zah Sosaa"_s);
+    EXPECT_EQ(suggestDetails(u"Artist - Song (Prod. by Someone)"_s).title, u"Song"_s);
+    EXPECT_EQ(suggestDetails(u"01 - Song"_s).title, u"Song"_s);
+    EXPECT_TRUE(suggestDetails(u"01 - Song"_s).artist.isEmpty());
+    EXPECT_EQ(suggestDetails(u"Just a title"_s).title, u"Just a title"_s);
+    EXPECT_EQ(suggestDetails(u"Produced by Someone"_s).title, u"Produced by Someone"_s);
+}
+TEST(SideEffectsUpNext, FollowsThePlayingListAndWrapsOnlyWhenRepeating)
+{
+    SettingsManager settings{QDir::tempPath() + u"/sideeffects-upnext.ini"_s};
+    auto playlist = Testing::PlaylistTestUtils::createPlaylist(u"List"_s, &settings);
+    TrackList tracks;
+    for(int i = 0; i < 5; ++i)
+        tracks.push_back(track(i + 1, u"A"_s, u"G"_s, u"B"_s));
+    Testing::PlaylistTestUtils::replaceTracks(*playlist, tracks);
+    EXPECT_TRUE(upcomingIndexes(nullptr, Playlist::Default, 50).empty());
+    Testing::PlaylistTestUtils::changeCurrentIndex(*playlist, 2);
+    EXPECT_EQ(upcomingIndexes(playlist.get(), Playlist::Default, 50), (std::vector<int>{3, 4}));
+    EXPECT_EQ(upcomingIndexes(playlist.get(), Playlist::Default, 1), (std::vector<int>{3}));
+    EXPECT_EQ(upcomingIndexes(playlist.get(), Playlist::RepeatPlaylist, 50), (std::vector<int>{3, 4, 0, 1}));
+    EXPECT_TRUE(upcomingIndexes(playlist.get(), Playlist::RepeatTrack, 50).empty());
+    EXPECT_TRUE(upcomingIndexes(playlist.get(), Playlist::Random, 50).empty());
+    const auto shuffled = upcomingIndexes(playlist.get(), Playlist::ShuffleTracks, 50);
+    ASSERT_EQ(shuffled.size(), 4U);
+    // What the panel shows must be what actually plays.
+    for(const int expected : shuffled) {
+        playlist->nextTrackChange(1, Playlist::ShuffleTracks);
+        EXPECT_EQ(playlist->currentTrackIndex(), expected);
+    }
+}
+TEST(SideEffectsIntake, ReviewedDetailsAreWrittenToTheManagedCopyOnly)
+{
+    if(executable(u"ffmpeg"_s).isEmpty() || executable(u"ffprobe"_s).isEmpty())
+        GTEST_SKIP() << "Media executables unavailable";
+    QTemporaryDir dir;
+    const auto source = dir.filePath(u"Some Artist - Some Song.wav"_s);
+    QProcess process;
+    process.start(executable(u"ffmpeg"_s),
+                  {u"-v"_s, u"error"_s, u"-f"_s, u"lavfi"_s, u"-i"_s, u"sine=frequency=440:duration=0.25"_s, source});
+    ASSERT_TRUE(process.waitForFinished(10000) && process.exitCode() == 0);
+    const auto original = fileHash(source);
+    for(const bool copy : {true, false}) {
+        Library library;
+        IntakeController intake(&library, dir.filePath(copy ? u"journal-copy"_s : u"journal-reference"_s),
+                                [](const Track&) { return true; });
+        configure(intake, dir.path());
+        intake.start();
+        intake.addFiles({source}, copy);
+        ASSERT_TRUE(state(intake, u"Needs Review"_s));
+        EXPECT_EQ(intake.jobs().back().title, u"Some Song"_s);
+        EXPECT_EQ(intake.jobs().back().artist, u"Some Artist"_s);
+        intake.approve(intake.jobs().back().id, u"Fixed"_s, u"Someone"_s, {}, 0, false);
+        ASSERT_TRUE(state(intake, u"Complete"_s));
+        EXPECT_EQ(fileHash(source), original);
+        ASSERT_EQ(library.written.size(), copy ? 1U : 0U);
+        if(copy) {
+            EXPECT_EQ(library.written.front().title(), u"Fixed"_s);
+            EXPECT_NE(library.written.front().filepath(), source);
+        }
+    }
 }
 TEST(SideEffectsIntake, AudioImportDeduplicatesAndPersistsJournal)
 {
