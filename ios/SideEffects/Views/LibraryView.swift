@@ -31,7 +31,7 @@ struct LibraryView: View {
             } header: {
                 Text("Recently Added")
                     .font(.title3.bold())
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
                     .textCase(nil)
             }
             Section {

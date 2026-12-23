@@ -82,17 +82,21 @@ struct NowPlayingView: View {
 
     /// The artwork gives the screen its color.
     private var backdrop: some View {
-        ZStack {
-            Color(.systemBackground)
-            if let track = player.current {
-                ArtworkView(artwork: track.artwork, seed: track.album.isEmpty ? track.title : track.album, cornerRadius: 0, pixels: 100)
-                    .scaledToFill()
-                    .blur(radius: 70)
-                    .opacity(0.3)
+        Color(.systemBackground)
+            .overlay {
+                GeometryReader { space in
+                    if let track = player.current {
+                        let side = max(space.size.width, space.size.height) * 1.2
+                        ArtworkView(artwork: track.artwork, seed: track.album.isEmpty ? track.title : track.album, cornerRadius: 0, pixels: 100)
+                            .frame(width: side, height: side)
+                            .blur(radius: 70)
+                            .opacity(0.3)
+                            .position(x: space.size.width / 2, y: space.size.height / 2)
+                    }
+                }
             }
-        }
-        .ignoresSafeArea()
-        .clipped()
+            .clipped()
+            .ignoresSafeArea()
     }
 
     private func content(_ track: Track, _ size: CGSize) -> some View {
@@ -291,6 +295,8 @@ struct QueueView: View {
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
         .presentationDetents([.medium, .large])
+        // The controls behind would show through the default half-height background.
+        .presentationBackground(Color(.systemBackground))
     }
 
     private func row(_ entry: PlayQueue.Entry) -> some View {
@@ -306,5 +312,6 @@ struct QueueView: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityHint("Plays this song now")
+        .accessibilityIdentifier("upNext-\(store.tracks[entry.track]?.title ?? "")")
     }
 }

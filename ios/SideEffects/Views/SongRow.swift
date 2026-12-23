@@ -21,7 +21,8 @@ struct SongRow: View {
                     .buttonStyle(.plain)
                 Menu { SongActions(id: id) } label: {
                     Image(systemName: "ellipsis")
-                        .foregroundStyle(.secondary)
+                        .font(.system(size: 17))
+                        .foregroundStyle(Color.secondary)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
@@ -173,7 +174,9 @@ struct PlayButtons: View {
         let layout = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
         layout {
             Button { player.play(songs, from: source, shuffle: false) } label: {
-                Label("Play", systemImage: "play.fill").frame(maxWidth: .infinity)
+                // Lists tint a label's icon with the accent color, which vanishes on this button.
+                Label { Text("Play") } icon: { Image(systemName: "play.fill").foregroundStyle(.white) }
+                    .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
             Button { player.shuffle(songs, from: source) } label: {

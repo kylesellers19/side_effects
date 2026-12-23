@@ -18,7 +18,7 @@ final class ScreenTests: XCTestCase {
         if look == "large" {
             app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
         }
-        XCUIDevice.shared.appearance = look == "dark" ? .dark : .light
+        // Dark mode is switched on for the whole simulator by the workflow.
         app.launch()
     }
 
@@ -69,6 +69,8 @@ final class ScreenTests: XCTestCase {
 
         openFromLibrary("Albums")
         picture("06-albums")
+        // At the largest text size this album starts underneath the mini player.
+        if look == "large" { app.swipeUp() }
         app.buttons.matching(NSPredicate(format: "label CONTAINS 'Kitchen Tapes'")).firstMatch.tap()
         XCTAssert(app.buttons["Shuffle"].waitForExistence(timeout: 5))
         picture("07-album")
@@ -154,7 +156,7 @@ final class ScreenTests: XCTestCase {
         XCTAssert(app.staticTexts["Queued by You"].waitForExistence(timeout: 5))
         XCTAssert(app.staticTexts["Then from Paper Lanterns"].exists)
         picture("21-up-next-queued")
-        let window = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Every Window'")).element(boundBy: app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Every Window'")).count - 1)
+        let window = app.buttons["upNext-Every Window"]
         window.tap()
         app.buttons["Done"].tap()
         XCTAssert(app.staticTexts["Every Window, The Quiet Harbor"].waitForExistence(timeout: 5) || app.staticTexts["Every Window"].exists)

@@ -46,6 +46,9 @@ jobs:
           xcrun simctl boot 'iPhone 17' || true
           xcodebuild build-for-testing -project SideEffects.xcodeproj -scheme SideEffects \
             -destination "$DESTINATION" -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Switch the simulator to dark mode
+        if: matrix.part == 'dark'
+        run: xcrun simctl bootstatus 'iPhone 17' -b && xcrun simctl ui 'iPhone 17' appearance dark
       - name: Test
         run: |
           xcodebuild test-without-building -project SideEffects.xcodeproj -scheme SideEffects \
