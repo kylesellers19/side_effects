@@ -12,7 +12,13 @@ A native iPhone player for the library organized in Side Effects on the Mac. It 
 6. Choose your iPhone at the top of the Xcode window and press Run.
 7. The first time, the iPhone may ask you to trust the app: Settings > General > VPN & Device Management.
 
-With a free Apple account the app stops opening after 7 days. Press Run again to renew it. Your music stays, as long as you don't delete the app first. A paid Apple Developer membership avoids the weekly step.
+With a free Apple account the app stops opening after 7 days. Your music stays, as long as you don't delete the app. This Mac can renew it for you:
+
+```
+python3 ios/tools/renew_app.py setup --team YOUR_TEAM_ID
+```
+
+That installs the app and then checks every 2 hours whether it needs renewing. It renews when 4 days or less are left. The Mac has to be on and awake, with the iPhone within reach on the same Wi-Fi. `status` shows the expiry date and `stop` turns it off. Keep this folder where it is, because renewals build from it. A paid Apple Developer membership makes each install last up to a year.
 
 ## Bring your music over
 
@@ -39,6 +45,6 @@ These can't be tested in a simulator: play with the phone locked, take a phone c
 - `SideEffects/Views`: screens
 - `SideEffectsTests`: queue, import, library and playback tests with generated tones
 - `SideEffectsUITests`: a walk through every screen, with screenshots
-- `tools`: the Mac exporter and its tests
+- `tools`: the Mac exporter, automatic renewal and their tests
 
 The `iPhone app` GitHub workflow builds and tests all of it. Music, exported libraries and databases are ignored by git and must never be committed.
