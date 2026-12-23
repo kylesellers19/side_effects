@@ -111,7 +111,8 @@ final class ScreenTests: XCTestCase {
         let field = app.searchFields.firstMatch
         field.tap()
         field.typeText("seraphine")
-        XCTAssert(app.staticTexts["Artists"].waitForExistence(timeout: 5))
+        // Typed without the accents. The songs come first, so they are on screen at every text size.
+        XCTAssert(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Après'")).firstMatch.waitForExistence(timeout: 5))
         picture("15-search")
     }
 
