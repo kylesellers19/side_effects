@@ -101,9 +101,10 @@ final class ScreenTests: XCTestCase {
         app.buttons["Done"].tap()
         // Scroll back up first at large text sizes, then pull the player down by its top edge.
         if look == "large" { for _ in 0..<3 { app.swipeDown(velocity: .fast) } }
-        if app.sliders["Position"].exists {
+        for _ in 0..<3 where app.sliders["Position"].exists {
             app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
                 .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+            _ = app.sliders["Position"].waitForNonExistence(timeout: 3)
         }
         XCTAssert(app.sliders["Position"].waitForNonExistence(timeout: 5))
 
@@ -167,6 +168,9 @@ final class ScreenTests: XCTestCase {
         app.buttons["Done"].tap()
         XCTAssert(app.staticTexts["Every Window, The Quiet Harbor"].waitForExistence(timeout: 5) || app.staticTexts["Every Window"].exists)
         picture("22-after-jump")
+
+        app.buttons["Close Player"].tap()
+        XCTAssert(app.sliders["Position"].waitForNonExistence(timeout: 5))
 
         // Quit and reopen: same song, paused.
         app.terminate()

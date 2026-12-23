@@ -105,7 +105,21 @@ struct NowPlayingView: View {
                 .font(.footnote.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
-                .padding(.top, 26)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .padding(.horizontal, 44)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .overlay(alignment: .leading) {
+                    Button { app.showsNowPlaying = false } label: {
+                        Image(systemName: "chevron.down")
+                            .font(.system(size: 18, weight: .semibold))
+                            .frame(width: 44, height: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close Player")
+                    .offset(x: -12)
+                }
+                .padding(.top, 14)
             Spacer(minLength: 16)
             ArtworkView(artwork: track.artwork, seed: track.album.isEmpty ? track.title : track.album, cornerRadius: 16, pixels: 1200)
                 .frame(width: max(120, min(size.width - 56, size.height * 0.44)))
