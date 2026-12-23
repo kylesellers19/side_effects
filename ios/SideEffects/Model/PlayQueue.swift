@@ -84,8 +84,8 @@ struct PlayQueue: Codable, Equatable {
             return
         }
         // Back to list order, continuing after the current song.
-        let anchor = current.flatMap { now in source.firstIndex { $0.id == now.id } }
-            ?? history.lazy.reversed().compactMap { old in source.firstIndex { $0.id == old.id } }.first
+        let positions = Dictionary(uniqueKeysWithValues: source.enumerated().map { ($1.id, $0) })
+        let anchor = (history + [current].compactMap(\.self)).last { positions[$0.id] != nil }.flatMap { positions[$0.id] }
         rest = Array(source[((anchor ?? -1) + 1)...])
     }
 
