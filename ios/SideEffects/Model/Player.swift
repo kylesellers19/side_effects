@@ -79,6 +79,8 @@ final class Player {
         isPlaying = true
         startTimer()
         updateNowPlaying()
+        // Saved right away, so that closing the app just after a change reopens on this song.
+        saveSession()
     }
 
     func pause() {

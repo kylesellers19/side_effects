@@ -52,7 +52,7 @@ struct MiniPlayer: View {
 
     private func control(_ label: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.title3).frame(width: 44, height: 44).contentShape(.rect)
+            Image(systemName: symbol).font(.title3).dynamicTypeSize(...DynamicTypeSize.xLarge).frame(width: 44, height: 44).contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -128,7 +128,7 @@ struct NowPlayingView: View {
         HStack(alignment: .center, spacing: 8) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(track.title).font(.title2.bold()).lineLimit(2)
-                Text(track.displayArtist).font(.title3).foregroundStyle(.secondary).lineLimit(1)
+                Text(track.displayArtist).font(.title3).foregroundStyle(.secondary).lineLimit(2)
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
@@ -136,13 +136,14 @@ struct NowPlayingView: View {
                 Image(systemName: track.loved ? "heart.fill" : "heart")
                     .font(.title2)
                     .foregroundStyle(track.loved ? Color.accentColor : .primary)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
             }
             .accessibilityLabel(track.loved ? "Remove Favorite" : "Favorite")
             .sensoryFeedback(.impact, trigger: track.loved)
             Menu { SongActions(id: track.id) } label: {
-                Image(systemName: "ellipsis").font(.title2).foregroundStyle(.primary).frame(width: 44, height: 44).contentShape(.rect)
+                Image(systemName: "ellipsis").font(.title2).foregroundStyle(.primary).dynamicTypeSize(...DynamicTypeSize.xxxLarge).frame(width: 44, height: 44).contentShape(.rect)
             }
             .accessibilityLabel("More")
         }

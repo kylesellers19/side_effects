@@ -71,6 +71,13 @@ final class PlayerTests {
         restored.pause()
     }
 
+    @Test func reopensOnASongThatJustStarted() {
+        player.play(["a", "b", "c"], from: "Test")
+        player.next()
+        #expect(Player(store: store).current?.id == "b")
+        player.pause()
+    }
+
     @Test func changingWhatFollowsLate() async throws {
         player.play(["a", "b"], from: "Test")
         // By now "b" has been handed to the engine.

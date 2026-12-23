@@ -21,8 +21,8 @@ struct SongRow: View {
                     .buttonStyle(.plain)
                 Menu { SongActions(id: id) } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 17))
                         .foregroundStyle(Color.secondary)
+                        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
@@ -73,6 +73,7 @@ struct SongRow: View {
                 Image(systemName: "heart.fill")
                     .font(.caption)
                     .foregroundStyle(.accent)
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             }
         }
         .frame(minHeight: 48)
@@ -178,7 +179,7 @@ struct PlayButtons: View {
                 Label { Text("Play") } icon: { Image(systemName: "play.fill").foregroundStyle(.white) }
                     .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.borderedProminent).tint(.buttonFill)
             Button { player.shuffle(songs, from: source) } label: {
                 Label("Shuffle", systemImage: "shuffle").frame(maxWidth: .infinity)
             }

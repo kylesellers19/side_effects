@@ -24,7 +24,7 @@ struct PlaylistsView: View {
                 } description: {
                     Text("Playlists from your Mac appear here after an import. You can also make one now.")
                 } actions: {
-                    Button("New Playlist") { startNaming() }.buttonStyle(.borderedProminent)
+                    Button("New Playlist") { startNaming() }.buttonStyle(.borderedProminent).tint(.buttonFill)
                 }
             }
         }

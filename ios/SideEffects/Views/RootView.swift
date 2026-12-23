@@ -28,6 +28,7 @@ struct RootView: View {
             }
             .badge(store.review.count)
         }
+        .tint(.accent)
         .overlay(alignment: .top) { NoticeView() }
         .sheet(isPresented: $app.showsNowPlaying) { NowPlayingView() }
         .songSheets(active: !app.showsNowPlaying)
@@ -48,6 +49,11 @@ struct RootView: View {
             Text(store.problem ?? "")
         }
     }
+}
+
+extension Color {
+    /// Behind white text. The dark mode accent is too light for that.
+    static let buttonFill = Color(red: 200 / 255, green: 64 / 255, blue: 26 / 255)
 }
 
 extension View {

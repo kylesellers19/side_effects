@@ -99,8 +99,13 @@ final class ScreenTests: XCTestCase {
         XCTAssert(app.navigationBars["Up Next"].waitForExistence(timeout: 5))
         picture("14-up-next")
         app.buttons["Done"].tap()
-        app.sliders["Position"].firstMatch.swipeDown(velocity: .fast)
-        if app.sliders["Position"].exists { app.swipeDown(velocity: .fast) }
+        // Scroll back up first at large text sizes, then pull the player down by its top edge.
+        if look == "large" { for _ in 0..<3 { app.swipeDown(velocity: .fast) } }
+        if app.sliders["Position"].exists {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.1))
+                .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.95)))
+        }
+        XCTAssert(app.sliders["Position"].waitForNonExistence(timeout: 5))
 
         tab("Search")
         let field = app.searchFields.firstMatch

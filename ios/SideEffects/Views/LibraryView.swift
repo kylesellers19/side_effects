@@ -108,7 +108,7 @@ private struct WelcomeView: View {
                     Text("From your Mac").font(.headline)
                     Text("Run the exporter on your Mac. Put the Side Effects Library folder it makes in iCloud Drive, or drag it onto Side Effects in Finder with this iPhone connected.")
                         .foregroundStyle(.secondary)
-                    button("Import Mac Library", "folder", .library).buttonStyle(.borderedProminent)
+                    button("Import Mac Library", "folder", .library).buttonStyle(.borderedProminent).tint(.buttonFill)
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     Text("From this iPhone").font(.headline)
