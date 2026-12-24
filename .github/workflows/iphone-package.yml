@@ -1,0 +1,47 @@
+name: iPhone app package
+
+# Builds an unsigned copy for AltStore, which signs it with the owner's own Apple account.
+# It is kept in a draft release, which only people with write access to the repository can see.
+
+on:
+  push:
+    branches: [claude/iphone-app]
+    paths: ["ios/SideEffects/**", "ios/SideEffects.xcodeproj/**", "ios/SideEffects-Info.plist", ".github/workflows/iphone-package.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: iphone-package
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: iphone-app-package
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: |
+          xcodebuild build -project ios/SideEffects.xcodeproj -scheme SideEffects -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -quiet
+      - name: Package
+        run: |
+          mkdir Payload
+          ditto build/Build/Products/Release-iphoneos/SideEffects.app Payload/SideEffects.app
+          lipo -info Payload/SideEffects.app/SideEffects
+          plutil -p Payload/SideEffects.app/Info.plist
+          zip -qry SideEffects.ipa Payload
+          shasum -a 256 SideEffects.ipa
+      - name: Store in the draft release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" SideEffects.ipa --clobber
+          else
+            gh release create "$TAG" SideEffects.ipa --draft --target "$GITHUB_SHA" \
+              --title "iPhone app package" --notes "Unsigned build for AltStore."
+          fi
